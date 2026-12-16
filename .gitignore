@@ -1,0 +1,23 @@
+# Ambienti virtuali
+.venv/
+venv/
+env/
+
+# File generati da Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# File temporanei di Microsoft Office
+~$*
+
+# File di sistema
+.DS_Store
+Thumbs.db
+
+# Istanze di grandi dimensioni (rigenerabili dal seme)
+istanze/grandi/*.txt
