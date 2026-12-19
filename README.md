@@ -59,7 +59,6 @@ L'algoritmo 1 (calcolo del valore di una soluzione ottima) riempie la tabella $c
 .
 ├── README.md
 ├── requirements.txt
-├── docs/                 documentazione di supporto (tracciabilità dei requisiti)
 ├── src/                  codice sorgente
 ├── istanze/
 │   ├── piccole/          istanze di piccole dimensioni, usate anche nella demo
