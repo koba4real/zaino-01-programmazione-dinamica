@@ -73,7 +73,7 @@ L'algoritmo 1 (calcolo del valore di una soluzione ottima) riempie la tabella $c
 
 ## Stato del progetto
 
-Lo sviluppo è organizzato in fasi, tracciate tramite issue, milestone e un GitHub Project: [board del progetto](https://github.com/users/koba4real/projects/12).
+Lo sviluppo è organizzato in fasi, tracciate tramite issue, milestone e un GitHub Project: [board del progetto](https://github.com/users/koba4real/projects/13).
 
 ## Fasi
 
