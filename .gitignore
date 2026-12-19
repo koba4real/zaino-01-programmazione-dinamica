@@ -21,3 +21,14 @@ Thumbs.db
 
 # Istanze di grandi dimensioni (rigenerabili dal seme)
 istanze/grandi/*.txt
+
+# File ausiliari di LaTeX
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
