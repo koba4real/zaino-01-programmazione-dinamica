@@ -1,5 +1,3 @@
- 
-
 # Il problema dello zaino 0/1 con la programmazione dinamica
 
 Elaborato del corso di Algoritmi e Strutture Dati, a.a. 2025-26.
@@ -39,12 +37,12 @@ Il valore di una soluzione ottima è $c[n, W]$. Gli algoritmi considerati hanno 
 
 L'algoritmo 1 (calcolo del valore di una soluzione ottima) riempie la tabella $c$ in modo iterativo; l'algoritmo 2 (costruzione di una soluzione ottima) ripercorre la tabella all'indietro, a partire da $c[n, W]$, in tempo $\Theta(n)$. Oltre alla versione di base sono previste tre varianti, l'ultima delle quali facoltativa, che riducono l'occupazione di memoria.
 
-| Versione               | Descrizione                                                                                | Tempo                                     | Spazio                            | Ricostruisce la soluzione  |
-| ---------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------- | --------------------------------- | -------------------------- |
-| Versione di base       | Tabella completa $(n+1) \times (W+1)$ di interi                                          | $\Theta(nW)$                            | $\Theta(nW)$                    | Sì                        |
-| Variante A             | Array monodimensionale di $W+1$ elementi, aggiornato scorrendo le capacità all'indietro | $\Theta(nW)$                            | $\Theta(W)$                     | No (solo il valore ottimo) |
-| Variante B             | Tabella di bit delle scelte compiute, affiancata da un array monodimensionale              | $\Theta(nW)$                            | $nW$ bit e $\Theta(W)$ interi | Sì                        |
-| Variante C (opzionale) | Divide et impera alla Hirschberg                                                           | $\Theta(nW)$, con costante circa doppia | $\Theta(n + W)$                 | Sì                        |
+| Versione | Descrizione | Tempo | Spazio | Ricostruisce la soluzione |
+|---|---|---|---|---|
+| Versione di base | Tabella completa $(n+1) \times (W+1)$ di interi | $\Theta(nW)$ | $\Theta(nW)$ | Sì |
+| Variante A | Array monodimensionale di $W+1$ elementi, aggiornato scorrendo le capacità all'indietro | $\Theta(nW)$ | $\Theta(W)$ | No (solo il valore ottimo) |
+| Variante B | Tabella di bit delle scelte compiute, affiancata da un array monodimensionale | $\Theta(nW)$ | $nW$ bit e $\Theta(W)$ interi | Sì |
+| Variante C (opzionale) | Divide et impera alla Hirschberg | $\Theta(nW)$, con costante circa doppia | $\Theta(n + W)$ | Sì |
 
 ## Tecnologie
 
