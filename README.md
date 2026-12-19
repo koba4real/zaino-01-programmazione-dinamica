@@ -93,6 +93,13 @@ source .venv/bin/activate        # su Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+La relazione si compila con una distribuzione LaTeX (ad esempio MacTeX) oppure con [Tectonic](https://tectonic-typesetting.github.io):
+
+```bash
+cd relazione
+tectonic relazione.tex           # oppure: pdflatex relazione.tex
+```
+
 ## Autore
 
 [koba4real](https://github.com/koba4real)
