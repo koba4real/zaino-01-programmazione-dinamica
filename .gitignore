@@ -32,3 +32,6 @@ istanze/grandi/*.txt
 *.out
 *.synctex.gz
 *.toc
+
+# Traccia dell'elaborato
+elaborato2025_26.pdf
