@@ -4,9 +4,13 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
+\usepackage{amsthm}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{hyperref}
+
+\theoremstyle{definition}
+\newtheorem{definizione}{Definizione}
 
 \title{Il problema dello zaino 0/1 con la programmazione dinamica}
 \author{koba4real}
@@ -22,25 +26,154 @@
 \section{Compito 1: analisi teorica}
 
 \subsection{Il problema dello zaino 0/1}
+\label{sec:problema}
 
-Sono dati $n$ oggetti, ciascuno con un peso intero $w_i > 0$ e un valore $v_i > 0$, e uno zaino di capacità intera $W$:
+\subsubsection{Istanze e soluzioni ammissibili}
+
+\begin{definizione}[Istanza]
+  Un'istanza del problema dello zaino 0/1 è costituita da $n \geq 1$ oggetti, numerati da $1$ a $n$, e da uno zaino di capacità $W$, dove $W$ è un intero positivo. Ciascun oggetto $i$ ha un peso $w_i$, intero positivo, e un valore $v_i > 0$.
+\end{definizione}
+
+Pesi e capacità sono interi perché gli algoritmi presentati nel seguito considerano, come sottoproblemi, tutte le capacità intere comprese tra $0$ e $W$; ai valori, invece, non è richiesto di essere interi.
+
+\begin{definizione}[Soluzione ammissibile]
+  Una soluzione ammissibile è un sottoinsieme $S \subseteq \{1, \dots, n\}$ di oggetti il cui peso complessivo non supera la capacità dello zaino:
+  \[
+    \sum_{i \in S} w_i \leq W.
+  \]
+\end{definizione}
+
+In modo equivalente, una soluzione si rappresenta con un vettore $x = (x_1, \dots, x_n) \in \{0, 1\}^n$, dove $x_i = 1$ se e solo se l'oggetto $i$ è inserito nello zaino: ciascun oggetto è preso per intero oppure non è preso affatto, da cui il nome \guillemotleft 0/1\guillemotright{}. L'insieme vuoto è sempre ammissibile, quindi le soluzioni ammissibili, che sono al più $2^n$, formano un insieme finito e non vuoto.
+
+\subsubsection{Funzione obiettivo}
+
+Il valore di una soluzione ammissibile $S$ è la somma dei valori degli oggetti che contiene,
+\[
+  f(S) = \sum_{i \in S} v_i,
+\]
+e il problema consiste nel massimizzarlo. Una soluzione ottima è una soluzione ammissibile $S^*$ tale che $f(S^*) \geq f(S)$ per ogni soluzione ammissibile $S$. Poiché le soluzioni ammissibili sono in numero finito, una soluzione ottima esiste sempre, ma non è necessariamente unica: per questo il secondo algoritmo richiesto dalla traccia costruisce \emph{una} soluzione ottima. Il valore di una soluzione ottima, detto valore ottimo, è invece univocamente determinato.
+
+Con la rappresentazione vettoriale il problema assume la forma di un problema di programmazione lineare a variabili binarie:
 \[
   \max \sum_{i=1}^{n} v_i x_i
   \quad \text{soggetto a} \quad
-  \sum_{i=1}^{n} w_i x_i \le W,
-  \qquad x_i \in \{0, 1\}.
+  \sum_{i=1}^{n} w_i x_i \leq W,
+  \qquad x_i \in \{0, 1\} \text{ per } i = 1, \dots, n.
 \]
 
+\subsubsection{Un esempio}
+\label{sec:esempio}
+
+Come esempio di riferimento, ripreso nelle sezioni successive per illustrare il funzionamento degli algoritmi e utilizzato anche nella demo, si considera l'istanza con $n = 4$ oggetti e capacità $W = 7$ riportata nella tabella~\ref{tab:esempio-oggetti}.
+
+\begin{table}[!htb]
+  \centering
+  \begin{tabular}{cccc}
+    \toprule
+    Oggetto $i$ & Peso $w_i$ & Valore $v_i$ & Rapporto $v_i / w_i$ \\
+    \midrule
+    1 & 1 & 1 & 1,00 \\
+    2 & 3 & 4 & 1,33 \\
+    3 & 4 & 5 & 1,25 \\
+    4 & 5 & 7 & 1,40 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Istanza di esempio, con capacità $W = 7$. I rapporti sono arrotondati alla seconda cifra decimale.}
+  \label{tab:esempio-oggetti}
+\end{table}
+
+Con quattro oggetti i sottoinsiemi possibili sono $2^4 = 16$, e il problema si risolve a mano esaminandoli tutti. I sottoinsiemi ammissibili sono i nove della tabella~\ref{tab:esempio-ammissibili}; i restanti sette, cioè $\{2, 4\}$, $\{3, 4\}$, $\{1, 2, 3\}$, $\{1, 2, 4\}$, $\{1, 3, 4\}$, $\{2, 3, 4\}$ e $\{1, 2, 3, 4\}$, hanno peso compreso tra $8$ e $13$ e non sono ammissibili.
+
+\begin{table}[!htb]
+  \centering
+  \begin{tabular}{ccc}
+    \toprule
+    Sottoinsieme $S$ & Peso & Valore $f(S)$ \\
+    \midrule
+    $\emptyset$ & 0 & 0 \\
+    $\{1\}$ & 1 & 1 \\
+    $\{2\}$ & 3 & 4 \\
+    $\{3\}$ & 4 & 5 \\
+    $\{4\}$ & 5 & 7 \\
+    $\{1, 2\}$ & 4 & 5 \\
+    $\{1, 3\}$ & 5 & 6 \\
+    $\{1, 4\}$ & 6 & 8 \\
+    $\{2, 3\}$ & 7 & \textbf{9} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Soluzioni ammissibili dell'istanza di esempio; in grassetto il valore ottimo.}
+  \label{tab:esempio-ammissibili}
+\end{table}
+
+L'unica soluzione ottima è dunque $S^* = \{2, 3\}$, di peso $7$ e valore $9$: riempie esattamente lo zaino e non contiene l'oggetto 4, che pure ha il rapporto tra valore e peso più alto.
+
+\subsubsection{Inadeguatezza della strategia golosa}
+
+Nella versione frazionaria del problema gli oggetti si possono prendere anche solo in parte: il vincolo $x_i \in \{0, 1\}$ è sostituito da $0 \leq x_i \leq 1$. Per questa versione è ottima la strategia golosa che esamina gli oggetti in ordine di rapporto $v_i / w_i$ non crescente, li inserisce per intero finché la capacità residua lo consente e, quando un oggetto non entra per intero, ne prende la frazione che basta a riempire lo zaino~\cite[\S 16.2]{clrs}. Il motivo è che, in una soluzione frazionaria, lo spazio occupato da un oggetto di rapporto minore può sempre essere ceduto, anche solo in parte, a un oggetto di rapporto maggiore senza diminuire il valore complessivo.
+
+Nella versione 0/1 la stessa strategia non garantisce una soluzione ottima. Sull'istanza di esempio sceglie per primo l'oggetto 4, che ha il rapporto più alto; nella capacità residua, pari a $2$, non entrano né l'oggetto 2 né l'oggetto 3, mentre entra l'oggetto 1. La soluzione golosa $\{1, 4\}$ ha valore $8$, inferiore al valore ottimo $9$, e lascia inutilizzata un'unità di capacità. La versione frazionaria, invece, dopo l'oggetto 4 inserisce i due terzi dell'oggetto 2 e raggiunge il valore $7 + \tfrac{2}{3} \cdot 4 = \tfrac{29}{3} \approx 9{,}67$. Questo valore è un limite superiore al valore ottimo della versione 0/1, perché ogni soluzione ammissibile della versione 0/1 lo è anche della versione frazionaria.
+
+Altri criteri golosi non risolvono il problema: sull'istanza di esempio anche la scelta per valore decrescente produce $\{1, 4\}$, di valore $8$, e la scelta per peso crescente produce $\{1, 2\}$, di valore $5$. L'errore della strategia per rapporto, inoltre, può essere arbitrariamente grande: con due oggetti di pesi $1$ e $W$ e valori $2$ e $W$, dove $W > 2$, la strategia sceglie il primo oggetto e ottiene il valore $2$, mentre la soluzione ottima, formata dal solo secondo oggetto, vale $W$.
+
+Il fallimento dipende dal fatto che gli oggetti non si possono spezzare: la scelta che appare più conveniente in un dato momento può lasciare una capacità residua che nessuno degli oggetti rimasti riesce a sfruttare. Per stabilire se conviene inserire un oggetto occorre confrontare la migliore soluzione che lo contiene con la migliore che non lo contiene, e quindi conoscere i valori ottimi di sottoproblemi con capacità diverse: è proprio il confronto su cui si basa la programmazione dinamica, come si mostra nella sezione~\ref{sec:applicabilita}.
+
+\subsubsection{Collocazione in letteratura}
+
+Il problema dello zaino è uno dei problemi classici dell'ottimizzazione combinatoria: a esso e alle sue numerose varianti, come lo zaino con più copie di ciascun oggetto o con più zaini, sono dedicate le monografie~\cite{martello-toth, kellerer}. La traccia lo presenta come un'estensione di Subset Sums~\cite[\S 6.4]{kleinberg-tardos}, il problema in cui ogni oggetto ha soltanto un peso e si cerca un sottoinsieme di peso complessivo massimo che non superi $W$: lo zaino 0/1 associa a ciascun oggetto anche un valore, distinto dal peso, e Subset Sums ne è il caso particolare in cui $v_i = w_i$ per ogni $i$.
+
+Nella sua forma decisionale il problema chiede, dati un'istanza e un numero $k$, se esiste una soluzione ammissibile di valore almeno $k$. Questa versione è NP-completa~\cite{karp, garey-johnson}:
+\begin{itemize}
+  \item appartiene a NP, perché un sottoinsieme $S$ che fornisce risposta affermativa costituisce un certificato di dimensione polinomiale, verificabile in tempo polinomiale calcolandone il peso e il valore;
+  \item è NP-difficile, perché a essa si riduce in tempo polinomiale la versione decisionale di Subset Sums, che chiede se esiste un sottoinsieme di oggetti di peso complessivo esattamente uguale a $W$ ed è NP-completa~\cite[\S 8.8]{kleinberg-tardos}: basta porre $v_i = w_i$ per ogni $i$ e $k = W$, perché un sottoinsieme ha peso al più $W$ e valore almeno $W$ se e solo se il suo peso è esattamente $W$.
+\end{itemize}
+
+Di conseguenza non si conoscono algoritmi che risolvano il problema in tempo polinomiale nella dimensione dell'istanza, e non ne esistono a meno che $\mathrm{P} = \mathrm{NP}$. Gli algoritmi di programmazione dinamica presentati nel seguito non contraddicono questo fatto: il loro tempo di esecuzione è pseudo-polinomiale, cioè polinomiale nel valore numerico di $W$ ma esponenziale nella lunghezza della sua codifica, come si discute nella sezione~\ref{sec:analisi}. Un problema NP-completo che, come questo, ammette un algoritmo pseudo-polinomiale si dice NP-completo in senso debole; i problemi NP-completi in senso forte, invece, non ammettono algoritmi pseudo-polinomiali a meno che $\mathrm{P} = \mathrm{NP}$~\cite[\S 4.2]{garey-johnson}.
+
 \subsection{Applicabilità della programmazione dinamica}
+\label{sec:applicabilita}
 
 \subsection{Pseudocodice}
 
 \subsection{Analisi asintotica}
+\label{sec:analisi}
 
 \section{Compito 2: implementazione}
 
 \section{Compito 3: sperimentazione}
 
 \section{Conclusioni}
+
+\begin{thebibliography}{9}
+
+\bibitem{clrs}
+T.~H. Cormen, C.~E. Leiserson, R.~L. Rivest, C.~Stein,
+\emph{Introduzione agli algoritmi e strutture dati}, 3\textsuperscript{a} ed.,
+McGraw-Hill, Milano, 2010.
+
+\bibitem{garey-johnson}
+M.~R. Garey, D.~S. Johnson,
+\emph{Computers and Intractability: A Guide to the Theory of NP-Completeness},
+W.~H. Freeman, San Francisco, 1979.
+
+\bibitem{karp}
+R.~M. Karp,
+\guillemotleft Reducibility among combinatorial problems\guillemotright{},
+in R.~E. Miller, J.~W. Thatcher (a cura di), \emph{Complexity of Computer Computations},
+Plenum Press, New York, 1972, pp.~85--103.
+
+\bibitem{kellerer}
+H.~Kellerer, U.~Pferschy, D.~Pisinger,
+\emph{Knapsack Problems}, Springer, Berlino, 2004.
+
+\bibitem{kleinberg-tardos}
+J.~Kleinberg, É.~Tardos,
+\emph{Algorithm Design}, Addison-Wesley, Boston, 2006.
+
+\bibitem{martello-toth}
+S.~Martello, P.~Toth,
+\emph{Knapsack Problems: Algorithms and Computer Implementations},
+John Wiley \& Sons, Chichester, 1990.
+
+\end{thebibliography}
 
 \end{document}
