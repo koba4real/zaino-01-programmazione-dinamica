@@ -9,6 +9,10 @@
 \usepackage{booktabs}
 \usepackage{hyperref}
 
+\setlength{\emergencystretch}{2em}
+
+\theoremstyle{plain}
+\newtheorem{proposizione}{Proposizione}
 \theoremstyle{definition}
 \newtheorem{definizione}{Definizione}
 
@@ -131,6 +135,85 @@ Di conseguenza non si conoscono algoritmi che risolvano il problema in tempo pol
 
 \subsection{Applicabilità della programmazione dinamica}
 \label{sec:applicabilita}
+
+Il paradigma della programmazione dinamica si applica a un problema di ottimizzazione che presenta due proprietà~\cite[\S 15.3]{clrs}: la \emph{sottostruttura ottima}, per cui una soluzione ottima contiene al suo interno soluzioni ottime di sottoproblemi, e i \emph{sottoproblemi ripetuti}, per cui un algoritmo ricorsivo che risolve il problema risolve più volte gli stessi sottoproblemi. In questa sezione si definiscono i sottoproblemi, si dimostra che il problema dello zaino 0/1 possiede entrambe le proprietà e se ne ricava la ricorrenza su cui si basano gli algoritmi.
+
+\subsubsection{Sottoproblemi}
+
+Per $0 \leq i \leq n$ e $0 \leq w \leq W$ si indica con $P(i, w)$ il sottoproblema che considera soltanto i primi $i$ oggetti e uno zaino di capacità $w$: le sue soluzioni ammissibili sono i sottoinsiemi $S \subseteq \{1, \dots, i\}$ tali che $\sum_{j \in S} w_j \leq w$. Si indica con $c[i, w]$ il valore di una soluzione ottima di $P(i, w)$. Il problema originale coincide con $P(n, W)$, quindi il valore cercato è $c[n, W]$.
+
+L'indice $i$ da solo non basta a descrivere un sottoproblema: se si decide di inserire l'oggetto $i$, la capacità a disposizione degli oggetti rimanenti si riduce di $w_i$, e occorre quindi tenerne traccia con un secondo parametro, la capacità $w$~\cite[\S 6.4]{kleinberg-tardos}. I sottoproblemi distinti sono al più $(n + 1)(W + 1)$, uno per ogni coppia $(i, w)$.
+
+\subsubsection{Sottostruttura ottima}
+
+\begin{proposizione}[Sottostruttura ottima]
+  \label{prop:sottostruttura}
+  Siano $1 \leq i \leq n$ e $0 \leq w \leq W$, e sia $S$ una soluzione ottima di $P(i, w)$.
+  \begin{enumerate}
+    \item Se $i \notin S$, allora $S$ è una soluzione ottima di ${P(i - 1, w)}$.
+    \item Se $i \in S$, allora $w_i \leq w$ e $S \setminus \{i\}$ è una soluzione ottima di ${P(i - 1, w - w_i)}$.
+  \end{enumerate}
+\end{proposizione}
+
+\begin{proof}
+  La dimostrazione segue lo schema \guillemotleft taglia e incolla\guillemotright{}: si suppone che la parte di $S$ relativa al sottoproblema non sia ottima e si mostra che, sostituendola con una soluzione migliore, si otterrebbe una soluzione di $P(i, w)$ migliore di $S$, contro l'ipotesi.
+  \begin{enumerate}
+    \item Poiché $i \notin S$, si ha $S \subseteq \{1, \dots, i - 1\}$, e il peso di $S$ non supera $w$: $S$ è ammissibile per ${P(i - 1, w)}$. Se esistesse una soluzione ammissibile $S'$ di ${P(i - 1, w)}$ con $f(S') > f(S)$, allora $S'$, che è ammissibile anche per $P(i, w)$, avrebbe valore maggiore di $S$, contro l'ottimalità di $S$.
+    \item Poiché $S$ è ammissibile e contiene $i$, si ha $w_i \leq \sum_{j \in S} w_j \leq w$. L'insieme $S \setminus \{i\}$ è contenuto in $\{1, \dots, i - 1\}$ e ha peso $\sum_{j \in S} w_j - w_i \leq w - w_i$, quindi è ammissibile per ${P(i - 1, w - w_i)}$. Se esistesse una soluzione ammissibile $S'$ di ${P(i - 1, w - w_i)}$ con $f(S') > {f(S \setminus \{i\})}$, si potrebbe tagliare $S \setminus \{i\}$ da $S$ e incollare al suo posto $S'$, ottenendo l'insieme $S' \cup \{i\}$. Poiché $i \notin S'$, il suo peso è $\sum_{j \in S'} w_j + w_i \leq (w - w_i) + w_i = w$, per cui è ammissibile per $P(i, w)$, e il suo valore è $f(S') + v_i > {f(S \setminus \{i\})} + v_i = f(S)$, contro l'ottimalità di $S$. \qedhere
+  \end{enumerate}
+\end{proof}
+
+\subsubsection{Ricorrenza}
+
+La proposizione~\ref{prop:sottostruttura} indica come calcolare $c[i, w]$: una soluzione ottima di $P(i, w)$ o non contiene l'oggetto $i$, e allora è una soluzione ottima di ${P(i - 1, w)}$, oppure lo contiene, e allora è formata dall'oggetto $i$ e da una soluzione ottima di ${P(i - 1, w - w_i)}$. Poiché non si sa a priori quale dei due casi si verifichi, si considerano entrambi e si sceglie il migliore.
+
+\begin{proposizione}
+  \label{prop:ricorrenza}
+  Per $0 \leq i \leq n$ e $0 \leq w \leq W$ vale
+  \[
+    c[i, w] =
+    \begin{cases}
+      0 & \textup{se } i = 0 \textup{ oppure } w = 0, \\
+      c[i - 1, w] & \textup{se } w_i > w, \\
+      \max\bigl(c[i - 1, w],\; v_i + c[i - 1, w - w_i]\bigr) & \textup{altrimenti.}
+    \end{cases}
+  \]
+\end{proposizione}
+
+\begin{proof}
+  Se $i = 0$, l'unica soluzione ammissibile è l'insieme vuoto; lo stesso vale se $w = 0$, perché ogni oggetto ha peso positivo. In entrambi i casi $c[i, w] = f(\emptyset) = 0$.
+
+  Siano ora $i \geq 1$ e $w \geq 1$. Se $w_i > w$, l'oggetto $i$ non può far parte di alcuna soluzione ammissibile di $P(i, w)$, le cui soluzioni ammissibili coincidono quindi con quelle di ${P(i - 1, w)}$: ne segue $c[i, w] = c[i - 1, w]$.
+
+  Se invece $w_i \leq w$, sia $S$ una soluzione ottima di $P(i, w)$. Per la proposizione~\ref{prop:sottostruttura}, se $i \notin S$ si ha $f(S) = c[i - 1, w]$, mentre se $i \in S$ si ha $f(S) = v_i + {f(S \setminus \{i\})} = v_i + c[i - 1, w - w_i]$; in ogni caso
+  \[
+    c[i, w] = f(S) \leq \max\bigl(c[i - 1, w],\; v_i + c[i - 1, w - w_i]\bigr).
+  \]
+  Viceversa, entrambi i termini del massimo sono valori di soluzioni ammissibili di $P(i, w)$: una soluzione ottima di ${P(i - 1, w)}$ è ammissibile anche per $P(i, w)$, e aggiungendo l'oggetto $i$ a una soluzione ottima di ${P(i - 1, w - w_i)}$ si ottiene una soluzione ammissibile di $P(i, w)$ di valore $v_i + c[i - 1, w - w_i]$. Vale quindi anche la disuguaglianza opposta, e la ricorrenza è dimostrata.
+\end{proof}
+
+\subsubsection{Sottoproblemi ripetuti}
+
+La ricorrenza della proposizione~\ref{prop:ricorrenza} si traduce direttamente in un algoritmo ricorsivo che calcola $c[n, W]$ a partire dalla coppia $(n, W)$ e che, nel terzo caso, effettua due chiamate ricorsive. Ogni chiamata con $i \geq 1$ effettua al più due chiamate, il cui primo parametro vale $i - 1$: l'albero delle chiamate ha quindi altezza al più $n$ e al più $2^{n+1} - 1$ nodi. Il limite è raggiunto quando lo zaino può contenere tutti gli oggetti, cioè quando $\sum_{j=1}^{n} w_j \leq W$. In questo caso ogni chiamata sulla coppia $(i, w)$ con $i \geq 1$ riceve una capacità $w \geq \sum_{j=1}^{i} w_j \geq 1$: la proprietà vale per la chiamata iniziale e, se vale per $(i, w)$, vale anche per le chiamate su $(i - 1, w)$ e su $(i - 1, w - w_i)$. Ogni chiamata con $i \geq 1$ rientra quindi nel terzo caso ed effettua due chiamate, e l'albero delle chiamate è un albero binario completo. Nel caso peggiore l'algoritmo ricorsivo esegue dunque $\Theta(2^n)$ chiamate.
+
+I sottoproblemi distinti, d'altra parte, sono al più $(n + 1)(W + 1)$: quando $2^n$ è molto maggiore di $(n + 1)(W + 1)$, gli stessi sottoproblemi vengono risolti molte volte. Si consideri per esempio un'istanza con $n$ oggetti di peso $1$ e capacità $W = n$. Le chiamate sono $2^{n+1} - 1$, ma le coppie $(i, w)$ distinte che compaiono sono soltanto le $(n + 1)(n + 2)/2$ con $0 \leq i \leq w \leq n$, e il sottoproblema $P(i, w)$ viene risolto $\binom{n - i}{n - w}$ volte, quanti sono i modi di scegliere, tra gli oggetti $i + 1, \dots, n$ già esaminati, gli $n - w$ oggetti inseriti. Con $n = 20$, per esempio, le chiamate sono $2\,097\,151$, le coppie distinte $231$, e il solo sottoproblema $P(10, 15)$ viene risolto $\binom{10}{5} = 252$ volte.
+
+La programmazione dinamica elimina questa ripetizione: risolve ogni sottoproblema una sola volta, a partire dai più piccoli, e ne memorizza il valore in una tabella $c[0 \,..\, n, 0 \,..\, W]$, da cui lo legge ogni volta che serve. Il numero di operazioni diventa così proporzionale al numero dei sottoproblemi, come si mostra nella sezione~\ref{sec:analisi}.
+
+\subsubsection{Verifica sull'esempio}
+
+Sull'istanza di esempio della tabella~\ref{tab:esempio-oggetti}, il calcolo di $c[4, 7]$ mediante la ricorrenza della proposizione~\ref{prop:ricorrenza} coinvolge i sottoproblemi seguenti, elencati dal basso verso l'alto:
+\begin{align*}
+  c[1, 0] &= 0 && \text{caso base,} \\
+  c[1, w] &= \max\bigl(c[0, w],\; 1 + c[0, w - 1]\bigr) = 1 && \text{per } w = 2, 3, 4, 7, \\
+  c[2, 2] &= c[1, 2] = 1 && \text{perché } w_2 = 3 > 2, \\
+  c[2, 3] &= \max\bigl(c[1, 3],\; 4 + c[1, 0]\bigr) = \max(1, 4) = 4, \\
+  c[2, 7] &= \max\bigl(c[1, 7],\; 4 + c[1, 4]\bigr) = \max(1, 5) = 5, \\
+  c[3, 2] &= c[2, 2] = 1 && \text{perché } w_3 = 4 > 2, \\
+  c[3, 7] &= \max\bigl(c[2, 7],\; 5 + c[2, 3]\bigr) = \max(5, 9) = 9, \\
+  c[4, 7] &= \max\bigl(c[3, 7],\; 7 + c[3, 2]\bigr) = \max(9, 8) = 9.
+\end{align*}
+Il valore $c[4, 7] = 9$ coincide con il valore ottimo trovato per enumerazione nella sezione~\ref{sec:esempio}.
 
 \subsection{Pseudocodice}
 
